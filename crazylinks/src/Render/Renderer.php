@@ -36,6 +36,7 @@ final class Renderer {
 		'gallery',
 		'latest_posts',
 		'product',
+		'amazon',
 		'video',
 		'contact',
 		'countdown',
@@ -112,6 +113,17 @@ final class Renderer {
 		}
 		// Pinned top-level blocks float to the top, keeping their relative order.
 		usort( $top, static fn( $a, $b ) => (int) ! empty( $b['pinned'] ) <=> (int) ! empty( $a['pinned'] ) );
+
+		// One request to Amazon for every Amazon product on the page, instead of one per block.
+		$asins = [];
+		foreach ( $blocks as $block ) {
+			if ( 'amazon' === $block['type'] ) {
+				$asins[] = $block['props']['asin'] ?? '';
+			}
+		}
+		if ( $asins ) {
+			\CrazyLinks\Amazon\Products::prime( $asins );
+		}
 
 		$ctx->layout    = (string) $tokens->get( 'layout', 'list' );
 		$ctx->page_text = $tokens->text_color();

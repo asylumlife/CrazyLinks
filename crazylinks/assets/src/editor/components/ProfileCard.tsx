@@ -31,7 +31,12 @@ export default function ProfileCard() {
 	const nameWarning = warnings.find(
 		( w ) => w.field === '/profile/name'
 	)?.message;
-	const style = str( 'avatar_style' ) || 'circle';
+	// 'hero' and 'banner' were once avatar styles that the page never drew; pages saved with them
+	// show as a circle, which is how they have always rendered.
+	const savedStyle = str( 'avatar_style' );
+	const style = [ 'square', 'shape' ].includes( savedStyle )
+		? savedStyle
+		: 'circle';
 	const layout = str( 'header_layout' ) || 'centered';
 	const bio = str( 'bio' );
 
@@ -85,14 +90,6 @@ export default function ProfileCard() {
 						label: __( 'Rounded square', 'crazylinks' ),
 					},
 					{ value: 'shape', label: __( 'Shape mask', 'crazylinks' ) },
-					{
-						value: 'hero',
-						label: __( 'Hero (full width)', 'crazylinks' ),
-					},
-					{
-						value: 'banner',
-						label: __( 'Banner with avatar', 'crazylinks' ),
-					},
 				] }
 				onChange={ ( v: string ) => set( 'avatar_style', v ) }
 			/>
@@ -135,10 +132,7 @@ export default function ProfileCard() {
 				] }
 				onChange={ ( v: string ) => set( 'header_layout', v ) }
 			/>
-			{ ( layout === 'banner' ||
-				style === 'banner' ||
-				layout === 'hero' ||
-				style === 'hero' ) && (
+			{ ( layout === 'banner' || layout === 'hero' ) && (
 				<MediaField
 					label={ __( 'Banner image', 'crazylinks' ) }
 					value={
@@ -149,18 +143,20 @@ export default function ProfileCard() {
 					onChange={ ( v ) => set( 'banner', v ) }
 				/>
 			) }
-			{ typeof profile.banner === 'number' && profile.banner > 0 && (
-				<FocalPicker
-					label={ __( 'Banner focal point', 'crazylinks' ) }
-					imageId={ profile.banner }
-					value={ profile.banner_focal_point }
-					onChange={ ( v ) => set( 'banner_focal_point', v ) }
-					help={ __(
-						'The part of the banner that stays in view when it is cropped.',
-						'crazylinks'
-					) }
-				/>
-			) }
+			{ ( layout === 'banner' || layout === 'hero' ) &&
+				typeof profile.banner === 'number' &&
+				profile.banner > 0 && (
+					<FocalPicker
+						label={ __( 'Banner focal point', 'crazylinks' ) }
+						imageId={ profile.banner }
+						value={ profile.banner_focal_point }
+						onChange={ ( v ) => set( 'banner_focal_point', v ) }
+						help={ __(
+							'The part of the banner that stays in view when it is cropped.',
+							'crazylinks'
+						) }
+					/>
+				) }
 			<TextControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom

@@ -287,6 +287,21 @@ if ( run( 'admin' ) ) {
 				fullPage: tab === 'Analytics',
 			} );
 			console.log( `editor-${ tab.toLowerCase() }` );
+			if ( tab === 'Settings' ) {
+				// Close the panels above so the QR codes fit in one screen.
+				for ( const title of [
+					'Page address',
+					'Search and sharing',
+				] ) {
+					await page.getByRole( 'button', { name: title } ).click();
+				}
+				await page.getByRole( 'button', { name: 'QR codes' } ).click();
+				await page.waitForTimeout( 400 );
+				await page.screenshot( {
+					path: `${ OUT }/editor-qr-codes.png`,
+				} );
+				console.log( 'editor-qr-codes' );
+			}
 		}
 
 		// The AI tab, then the screens outside the editor. These live one folder up, beside the README images.

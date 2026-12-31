@@ -88,6 +88,15 @@ export interface StoreProducts {
 	products: StoreProduct[];
 }
 
+/** What GET /amazon/item says about one product id. */
+export interface AmazonLookup {
+	connected: boolean;
+	has_tag: boolean;
+	url: string;
+	item: { asin: string; title: string; image: string } | null;
+	message: string;
+}
+
 export interface Audience {
 	id: string;
 	name: string;
@@ -159,6 +168,13 @@ export const api = {
 		}
 		return apiFetch< StoreProducts >( {
 			path: `${ NS }/store/products?${ q.toString() }`,
+			signal,
+		} );
+	},
+	/** Amazon's title and picture for the Amazon product block. */
+	amazonItem( asin: string, signal?: AbortSignal ) {
+		return apiFetch< AmazonLookup >( {
+			path: `${ NS }/amazon/item?asin=${ encodeURIComponent( asin ) }`,
 			signal,
 		} );
 	},

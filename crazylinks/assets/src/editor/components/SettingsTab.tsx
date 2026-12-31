@@ -1,5 +1,5 @@
 /**
- * Settings tab: address, SEO, UTM defaults, in-app browser hint, rendering mode.
+ * Settings tab: address, SEO, UTM defaults, QR codes, in-app browser hint, rendering mode.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -14,6 +14,7 @@ import { useEditor, useEditorDispatch } from '../hooks';
 import { getPath } from '../lib/paths';
 import FieldError from './FieldError';
 import MediaField from './MediaField';
+import QrCodes from './QrCodes';
 import { boot } from '../boot';
 import { errorFor } from '../lib/errors';
 
@@ -175,6 +176,12 @@ export default function SettingsTab() {
 						'crazylinks'
 					)
 				) }
+			</PanelBody>
+			<PanelBody
+				title={ __( 'QR codes', 'crazylinks' ) }
+				initialOpen={ false }
+			>
+				<QrCodes />
 			</PanelBody>
 			<PanelBody
 				title={ __( 'Display', 'crazylinks' ) }

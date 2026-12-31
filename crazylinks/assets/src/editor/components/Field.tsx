@@ -19,6 +19,7 @@ import MediaField from './MediaField';
 import ItemsField from './ItemsField';
 import FocalPicker from './FocalPicker';
 import ProductField from './ProductField';
+import AmazonField from './AmazonField';
 import AudienceField from './AudienceField';
 import { classes } from '../lib/classes';
 import { isoToLocalInput, localInputToIso } from '../lib/datetime';
@@ -354,6 +355,15 @@ export default function Field( {
 					value={ typeof value === 'number' ? value : undefined }
 					onChange={ ( next ) => onChange( next ) }
 					help={ def.help }
+					error={ error }
+				/>
+			);
+		case 'asin':
+			return (
+				<AmazonField
+					label={ label }
+					value={ asString( value ) }
+					onChange={ ( next ) => onChange( next ) }
 					error={ error }
 				/>
 			);

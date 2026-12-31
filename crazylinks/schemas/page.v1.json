@@ -221,8 +221,33 @@
                 "system-sans",
                 "system-serif",
                 "system-rounded",
-                "system-mono"
+                "system-mono",
+                "system-slab"
               ]
+            },
+            "family": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[A-Za-z0-9 _-]*$",
+              "description": "Name of a font the site or the page's custom CSS loads; tried before `font`."
+            },
+            "heading_font": {
+              "type": "string",
+              "enum": [
+                "inherit",
+                "system-sans",
+                "system-serif",
+                "system-rounded",
+                "system-mono",
+                "system-slab"
+              ],
+              "description": "Font of the name, headings and section titles. inherit: the same as the text, also over a theme that sets its own."
+            },
+            "heading_family": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[A-Za-z0-9 _-]*$",
+              "description": "Name of a font the site or the page's custom CSS loads; tried before `heading_font`."
             },
             "size": {
               "type": "string",
@@ -308,6 +333,23 @@
             "dark"
           ]
         },
+        "tilt": {
+          "type": "string",
+          "enum": [
+            "none",
+            "slight",
+            "strong"
+          ],
+          "description": "Turns links and pictures a little off level, each by a different amount."
+        },
+        "image_frame": {
+          "type": "string",
+          "enum": [
+            "none",
+            "taped"
+          ],
+          "description": "taped: pictures and featured links sit in a paper frame held by a strip of tape."
+        },
         "custom_css": {
           "type": "string",
           "maxLength": 20000,
@@ -375,6 +417,35 @@
         "footer_credit": {
           "type": "boolean",
           "description": "Prints a small \"Made with CrazyLinks\" line under the page. Off by default."
+        },
+        "qr_codes": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "Named QR codes for this page. Each opens the page with utm_source=qr-{code}, so its scans are counted as their own traffic source. Managed in the editor; a code never changes once created.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "code"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/ulid"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "maxLength": 40
+              }
+            }
+          }
         }
       }
     },
@@ -455,6 +526,7 @@
             "gallery",
             "latest_posts",
             "product",
+            "amazon",
             "embed",
             "video",
             "email_capture",
@@ -674,6 +746,25 @@
             "properties": {
               "props": {
                 "$ref": "#/$defs/props_product"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "amazon"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props_amazon"
               }
             }
           }
@@ -1397,6 +1488,37 @@
         }
       }
     },
+    "props_amazon": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asin": {
+          "type": "string",
+          "pattern": "^([A-Z0-9]{10})?$",
+          "description": "Amazon product id (ASIN): ten capital letters and digits, the part after /dp/ in the product address. Empty means none. The marketplace and the partner tag are site settings."
+        },
+        "display": {
+          "type": "string",
+          "enum": [
+            "card",
+            "button"
+          ]
+        },
+        "button_text": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Shown instead of Amazon's product title, and whenever Amazon supplies none."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 160
+        }
+      }
+    },
     "props_embed": {
       "type": "object",
       "additionalProperties": false,
@@ -1579,6 +1701,19 @@
             "list",
             "grid"
           ]
+        },
+        "bleed": {
+          "type": "boolean",
+          "description": "With a background: the section is a band as wide as the page; its blocks stay in the column."
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "none",
+            "chipped",
+            "flecked"
+          ],
+          "description": "With a background: a rough top edge, like paint chipped over what is above."
         }
       }
     },

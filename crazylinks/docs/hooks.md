@@ -14,6 +14,7 @@ Every extension point the plugin adds: actions, filters, REST routes, public rou
 - [Page document notes](#page-document-notes)
 - [Editor](#editor)
 - [Product block and store](#product-block-and-store)
+- [Amazon product block](#amazon-product-block)
 - [Mailchimp](#mailchimp)
 
 ## Actions
@@ -120,6 +121,12 @@ The two footer-credit filters apply in every rendering mode (standalone, theme, 
 | `crazylinks_store_cache_ttl` | `int $seconds` | `string $kind` (`product`, `latest`, `search`) | How long fetched store data is served without asking the store again. Default 900. |
 | `crazylinks_store_allow_http` | `bool $allow` | | Whether an `http://` store address is accepted. Default: `wp_get_environment_type() === 'local'`. |
 
+### Amazon
+
+| Hook | Value | Extra args | Purpose |
+|---|---|---|---|
+| `crazylinks_amazon_disclosure` | `string $text` | | The Associates statement printed under the first Amazon product on a page. Return `''` to print none. |
+
 ## Core hooks the plugin uses
 
 **Front end and saving:** `use_block_editor_for_post_type` (off for `crazylinks_page`), `wp_insert_post_data` (validates every write, including revisions and autosaves whose parent is a link page), `post_type_link`, `request`, `query_vars` (honoured only when one of the plugin's rewrite rules matched, or with plain permalinks), `redirect_canonical`, `pre_get_posts` (link pages are never listed in archives, searches or feeds), `wp_speculation_rules_href_exclude_paths` (keeps `/go/` and `/vcard` out of prefetch), `template_redirect` (password check, view logging, `/go/` and `/vcard` responses), `transition_post_status` (a public post being published or unpublished invalidates every rendered page so `latest_posts` refreshes), `admin_init` (suggested privacy-policy text via `wp_add_privacy_policy_content`), `template_include`, `print_styles_array` / `print_scripts_array` (standalone isolation), `wp_robots`, `pre_get_document_title`, `et_builder_post_types` / `et_builder_third_party_post_types` (hide from Divi), `rest_post_dispatch` (`Cache-Control: no-store` on `crazylinks/v1`).
@@ -203,6 +210,12 @@ A document that fails validation returns `400 crazylinks_invalid_page` with `dat
 | Route | Methods | Permission | Notes |
 |---|---|---|---|
 | `/store/products?search=&per_page=&include=` | GET | `edit_crazylinks_pages` (401 logged out, 403 otherwise) | `per_page` 1-50 (default 10), `include` one product id. Returns `{available, products: [{id, name, price, url, image, on_sale}]}`; feeds the editor's product picker through `Store::search()`. |
+
+### Amazon
+
+| Route | Methods | Permission | Notes |
+|---|---|---|---|
+| `/amazon/item?asin=` | GET | `edit_crazylinks_pages` (401 logged out, 403 otherwise) | One product id (400 when it is not ten letters and digits). Returns `{connected, has_tag, url, item: {asin, title, image} \| null, message}`; `message` is what Amazon said when it refused. Feeds the editor's Amazon product field. |
 
 ### AI editing
 
@@ -290,6 +303,11 @@ With the MCP Adapter plugin active and the `ai_mcp_server` setting on, CrazyLink
 | `subscriber_retention_days` | 90 | Pending and unsubscribed rows not changed for this long are deleted by the daily cron (0 keeps them). Confirmed rows are never deleted automatically. |
 | `fetch_oembed` | true | Whether saving a page may fetch oEmbed data (see `crazylinks_fetch_oembed`). |
 | `store_url` | `''` | Product block: address of a separate WooCommerce store (https; http only when `wp_get_environment_type()` is `local`). Sanitized by `Woo\Store::sanitize_url()`; an invalid value keeps the previous one. The only host the plugin contacts for products. Empty uses WooCommerce on this site when active. |
+| `amazon_partner_tag` | `''` | Amazon product block: the Associates tracking id added to every product link (`^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$`). |
+| `amazon_marketplace` | `www.amazon.com` | One of `Amazon\Products::MARKETPLACES`. Sets the host of product links, the `x-marketplace` header and which Login with Amazon token endpoint is used (NA, EU or FE). |
+| `amazon_credential_id` | `''` | Creators API credential id. With the secret and the tag, turns on Amazon's title and picture. |
+| `amazon_credential_secret` | `''` | Never sent to the browser, never in REST output, page JSON or editor data. The settings field shows a mask; submitting the mask keeps the saved secret. |
+| `amazon_disclosure` | true | Print the Associates statement under the first Amazon product on each page (text: `crazylinks_amazon_disclosure`). |
 | `subscriber_adapter` | `''` | `''` = local list only, or an adapter id (`mailchimp`). |
 | `mailchimp_api_key` | `''` | Never sent to the browser, never in REST output, page JSON or editor data. The settings field shows 12 bullets and the last four characters; submitting the mask (or the stored key, as WordPress's second sanitizer pass on a first save does) keeps it; an empty field removes it; an invalid value keeps the previous one. |
 | `mailchimp_audience` | `''` | Default audience id (`^[0-9a-z]{6,20}$`). |
@@ -367,6 +385,15 @@ lock: { locked: bool, postId, nonce, activeLock: "time:user", user: {name, avata
 - Block type `product` (props in [`schema-changes.md`](schema-changes.md)); partial `templates/blocks/product.php`; data source `CrazyLinks\Woo\Store`. The store address is the `store_url` setting, never a block prop.
 - Requests: `GET {store_url}/wp-json/wc/store/v1/products?...` (and `GET {store_url}/wp-json/?_fields=name` for the settings status line), 5-second timeout, no redirects, `reject_unsafe_urls` unless http is allowed. Results are cached in transients (15 minutes) and the last good copy is kept in the option `crazylinks_store_last`, so an unreachable store serves stale data. A failed request is not repeated for 2 minutes.
 - Without `store_url`, WooCommerce on the same site is used through `wc_get_products()` / `wc_get_product()`.
+
+## Amazon product block
+
+- Block type `amazon` (props in [`schema-changes.md`](schema-changes.md)); partial `templates/blocks/amazon.php`; data source `CrazyLinks\Amazon\Products`. The marketplace, partner tag and credentials are settings, never block props.
+- Requests, only when the tag and both credentials are saved: `POST` to the Login with Amazon token endpoint of the marketplace's region (`api.amazon.com`, `api.amazon.co.uk` or `api.amazon.co.jp`, path `/auth/o2/token`, client-credentials grant, scope `creatorsapi::default`), then `POST https://creatorsapi.amazon/catalog/v1/getItems` with up to ten product ids and the resources `images.primary.large`, `images.primary.medium` and `itemInfo.title`. 5-second timeout, no redirects. The token is cached until a minute before it expires.
+- A page's Amazon blocks are loaded in one request (`Products::prime()`). Items are cached for 12 hours, a product Amazon does not return for 15 minutes, and after a refusal or a timeout nothing is asked for 5 minutes. There is no "last good" copy: Amazon's product content may not be shown for more than 24 hours.
+- Images are used only from `media-amazon.com` and `ssl-images-amazon.com` over https, and are loaded by the visitor's browser from Amazon with `referrerpolicy="no-referrer"`.
+- `/go/` builds the destination from the block's product id and the settings (`Products::url()`), so the redirect works with or without API access.
+- The token endpoint is chosen from the marketplace. Credentials created in another region than the marketplace's need the marketplace of their own region.
 
 ## Mailchimp
 

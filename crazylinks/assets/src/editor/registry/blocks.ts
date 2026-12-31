@@ -35,6 +35,7 @@ export type FieldKind =
 	| 'focal'
 	| 'items'
 	| 'product'
+	| 'asin'
 	| 'audience';
 
 export interface FieldDef {
@@ -110,6 +111,10 @@ const align = (): FieldDef => ( {
 /** A section's background type, or ''. */
 const bgType = ( p: JsonObject ): string =>
 	str( ( p.background as JsonObject | undefined )?.type );
+
+/** Bands have a fixed padding and square corners. */
+const isNotBand = ( p: JsonObject ): boolean =>
+	! ( p.bleed === true && bgType( p ) !== '' );
 
 const hasThumb = ( p: JsonObject ): boolean =>
 	typeof p.thumbnail === 'number' && p.thumbnail > 0;
@@ -1182,6 +1187,30 @@ export function blockDefs(): Record< string, BlockDef > {
 					showIf: ( p ) => bgType( p ) === 'pattern',
 				},
 				{
+					key: 'bleed',
+					label: __( 'Full-width band', 'crazylinks' ),
+					kind: 'toggle',
+					help: __(
+						'The background runs edge to edge; the blocks stay in the column.',
+						'crazylinks'
+					),
+					showIf: ( p ) => bgType( p ) !== '',
+				},
+				{
+					key: 'edge',
+					label: __( 'Top edge', 'crazylinks' ),
+					kind: 'select',
+					options: opts( [
+						[ '', __( 'Straight', 'crazylinks' ) ],
+						[ 'chipped', __( 'Chipped', 'crazylinks' ) ],
+						[
+							'flecked',
+							__( 'Chipped with flecks', 'crazylinks' ),
+						],
+					] ),
+					showIf: ( p ) => bgType( p ) !== '',
+				},
+				{
 					key: 'text_color',
 					label: __( 'Text colour', 'crazylinks' ),
 					kind: 'color',
@@ -1202,6 +1231,7 @@ export function blockDefs(): Record< string, BlockDef > {
 						[ 'lg', __( 'Large', 'crazylinks' ) ],
 					] ),
 					advanced: true,
+					showIf: isNotBand,
 				},
 				{
 					key: 'radius',
@@ -1215,6 +1245,7 @@ export function blockDefs(): Record< string, BlockDef > {
 						[ 'lg', __( 'Very rounded', 'crazylinks' ) ],
 					] ),
 					advanced: true,
+					showIf: isNotBand,
 				},
 			],
 		},
@@ -1330,6 +1361,71 @@ export function blockDefs(): Record< string, BlockDef > {
 					maxLength: 160,
 					advanced: true,
 					showIf: ( p ) => p.mode !== 'latest',
+				},
+			],
+		},
+		{
+			type: 'amazon',
+			label: __( 'Amazon product', 'crazylinks' ),
+			description: __(
+				'A product on Amazon with your Associates link, and Amazon’s picture when the API is connected.',
+				'crazylinks'
+			),
+			icon: 'amazon',
+			category: 'commerce',
+			trackable: true,
+			defaults: () => ( {
+				display: 'card',
+				button_text: __( 'View on Amazon', 'crazylinks' ),
+			} ),
+			summary: ( p ) => str( p.title ) || str( p.asin ),
+			incomplete: ( p ) =>
+				str( p.asin )
+					? null
+					: [
+							'asin',
+							__(
+								'Enter the product ID or paste its Amazon link.',
+								'crazylinks'
+							),
+						],
+			fields: [
+				{
+					key: 'asin',
+					label: __( 'Amazon product', 'crazylinks' ),
+					kind: 'asin',
+				},
+				{
+					key: 'display',
+					label: __( 'Display', 'crazylinks' ),
+					kind: 'select',
+					options: opts( [
+						[ 'card', __( 'Card', 'crazylinks' ) ],
+						[ 'button', __( 'Link button', 'crazylinks' ) ],
+					] ),
+				},
+				{
+					key: 'title',
+					label: __( 'Title', 'crazylinks' ),
+					kind: 'text',
+					maxLength: 120,
+					help: __(
+						'Shown instead of Amazon’s product title, and whenever Amazon supplies none.',
+						'crazylinks'
+					),
+				},
+				{
+					key: 'button_text',
+					label: __( 'Button text', 'crazylinks' ),
+					kind: 'text',
+					maxLength: 40,
+				},
+				{
+					key: 'subtitle',
+					label: __( 'Subtitle', 'crazylinks' ),
+					kind: 'text',
+					maxLength: 160,
+					advanced: true,
 				},
 			],
 		},

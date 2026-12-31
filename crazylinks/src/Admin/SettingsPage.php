@@ -8,6 +8,7 @@
 namespace CrazyLinks\Admin;
 
 use CrazyLinks\Ai\Abilities;
+use CrazyLinks\Amazon\Products as AmazonProducts;
 use CrazyLinks\Ai\Limits;
 use CrazyLinks\Ai\McpStatus;
 use CrazyLinks\Ai\Status;
@@ -103,6 +104,19 @@ final class SettingsPage {
 
 		add_settings_section( 'crazylinks_store', __( 'Store', 'crazylinks' ), [ $this, 'store_intro' ], self::SLUG );
 		$this->add_fields( 'crazylinks_store', 'field', [ 'store_url' => __( 'Store address', 'crazylinks' ) ] );
+
+		add_settings_section( 'crazylinks_amazon', __( 'Amazon', 'crazylinks' ), [ $this, 'amazon_intro' ], self::SLUG );
+		$this->add_fields(
+			'crazylinks_amazon',
+			'amazon_field',
+			[
+				'amazon_partner_tag'       => __( 'Partner tag', 'crazylinks' ),
+				'amazon_marketplace'       => __( 'Marketplace', 'crazylinks' ),
+				'amazon_credential_id'     => __( 'Credential ID', 'crazylinks' ),
+				'amazon_credential_secret' => __( 'Credential secret', 'crazylinks' ),
+				'amazon_disclosure'        => __( 'Disclosure', 'crazylinks' ),
+			]
+		);
 
 		add_settings_section( 'crazylinks_integrations', __( 'Integrations', 'crazylinks' ), [ $this, 'integrations_intro' ], self::SLUG );
 		$this->add_fields(
@@ -225,6 +239,98 @@ final class SettingsPage {
 				. esc_html__( 'Check the address and that WooCommerce is installed there. Products already fetched keep showing.', 'crazylinks' )
 				. '</p>';
 		}
+	}
+
+	/**
+	 * Amazon section intro: what the Amazon product block needs and what it contacts.
+	 */
+	public function amazon_intro(): void {
+		echo '<p>'
+			. esc_html__( 'The Amazon product block links to a product with your Amazon Associates partner tag. With Creators API credentials it also shows the product\'s title and picture, which Amazon serves from its own image servers. Amazon gives API access only to Associates accounts that meet its sales requirements; until then the block works as a link with your own title.', 'crazylinks' )
+			. '</p>';
+	}
+
+	/**
+	 * Renders one Amazon field.
+	 *
+	 * @param array{key:string} $args Field args.
+	 */
+	public function amazon_field( array $args ): void {
+		$settings = Settings::all();
+		$key      = $args['key'];
+		$name     = self::name( $key );
+		$id       = 'crazylinks_' . $key;
+		switch ( $key ) {
+			case 'amazon_partner_tag':
+				printf(
+					'<input type="text" id="%s" name="%s" value="%s" class="regular-text code" maxlength="63" autocomplete="off" spellcheck="false" placeholder="mysite-20">',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					esc_attr( AmazonProducts::partner_tag() )
+				);
+				self::description( __( 'Your tracking ID from Amazon Associates. It is added to every Amazon product link so purchases are credited to you.', 'crazylinks' ) );
+				break;
+			case 'amazon_marketplace':
+				printf( '<select id="%s" name="%s">', esc_attr( $id ), esc_attr( $name ) );
+				foreach ( array_keys( AmazonProducts::MARKETPLACES ) as $host ) {
+					$label = substr( $host, 4 );
+					printf( '<option value="%s"%s>%s</option>', esc_attr( $host ), selected( AmazonProducts::marketplace(), $host, false ), esc_html( $label ) );
+				}
+				echo '</select>';
+				self::description( __( 'The Amazon site your partner tag belongs to. Product links go to this site.', 'crazylinks' ) );
+				break;
+			case 'amazon_credential_id':
+				printf(
+					'<input type="text" id="%s" name="%s" value="%s" class="large-text code" maxlength="400" autocomplete="off" spellcheck="false">',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					esc_attr( (string) $settings['amazon_credential_id'] )
+				);
+				self::description( __( 'Optional. In Amazon Associates: Tools → Creators API → create an application and add a credential.', 'crazylinks' ) );
+				break;
+			case 'amazon_credential_secret':
+				printf(
+					'<input type="text" id="%s" name="%s" value="%s" class="large-text code" maxlength="400" autocomplete="off" spellcheck="false">',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					esc_attr( Integrations::mask( AmazonProducts::credential_secret() ) )
+				);
+				self::description( __( 'Amazon shows the secret once. Only the last four characters are shown after saving; leave the field as it is to keep the secret, or clear it to remove it.', 'crazylinks' ) );
+				$this->amazon_status();
+				break;
+			case 'amazon_disclosure':
+				self::checkbox( $key, ! empty( $settings['amazon_disclosure'] ), __( 'Show "As an Amazon Associate I earn from qualifying purchases." under the first Amazon product on each page.', 'crazylinks' ), $id );
+				self::description( __( 'Amazon requires this statement on a site that uses Associates links. Turn it off only if the statement already appears on the page.', 'crazylinks' ) );
+				break;
+		}
+	}
+
+	/**
+	 * Status line under the credentials: what Amazon said the last time a product was requested.
+	 */
+	private function amazon_status(): void {
+		if ( ! AmazonProducts::is_connected() ) {
+			self::description( __( 'Not connected to the Creators API. Amazon product blocks show your own title and no picture.', 'crazylinks' ) );
+			return;
+		}
+		$status = AmazonProducts::status();
+		if ( null === $status ) {
+			self::description( __( 'Credentials saved. Amazon is asked the first time a page with an Amazon product block is shown.', 'crazylinks' ) );
+			return;
+		}
+		printf(
+			'<p class="description"><strong>%s</strong> %s</p>',
+			esc_html( $status['ok'] ? __( 'Amazon answered.', 'crazylinks' ) : __( 'Amazon refused the last request.', 'crazylinks' ) ),
+			esc_html(
+				trim(
+					$status['message'] . ' ' . sprintf(
+						/* translators: %s: time since the request, for example "5 mins". */
+						__( '(%s ago)', 'crazylinks' ),
+						human_time_diff( $status['at'] )
+					)
+				)
+			)
+		);
 	}
 
 	/**
@@ -711,7 +817,7 @@ final class SettingsPage {
 				break;
 			case 'fetch_oembed':
 				self::checkbox( $key, ! empty( $settings['fetch_oembed'] ), __( 'Fetch embed details from the provider when a page with an Embed or Video block is saved.', 'crazylinks' ), $id );
-				self::description( __( 'Apart from a store or Mailchimp you connect below, this is the only outbound request CrazyLinks makes: when you save, WordPress asks the provider (YouTube, Vimeo, Spotify and similar) for the title, thumbnail and player of the URL you entered. Visitors never trigger it. Turn it off to make no requests; embeds then show a plain link.', 'crazylinks' ) );
+				self::description( __( 'Apart from a store, Amazon or Mailchimp you connect below, this is the only outbound request CrazyLinks makes: when you save, WordPress asks the provider (YouTube, Vimeo, Spotify and similar) for the title, thumbnail and player of the URL you entered. Visitors never trigger it. Turn it off to make no requests; embeds then show a plain link.', 'crazylinks' ) );
 				break;
 			case 'store_url':
 				printf(

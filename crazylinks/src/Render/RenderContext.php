@@ -27,6 +27,13 @@ final class RenderContext {
 	public bool $first_image_done = false;
 
 	/**
+	 * Whether the Amazon Associates disclosure has been printed on this page.
+	 *
+	 * @var bool
+	 */
+	public bool $amazon_disclosed = false;
+
+	/**
 	 * Earliest future schedule boundary seen (unix time), for cache expiry.
 	 *
 	 * @var int|null

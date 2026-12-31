@@ -298,8 +298,33 @@
                                 "system-sans",
                                 "system-serif",
                                 "system-rounded",
-                                "system-mono"
+                                "system-mono",
+                                "system-slab"
                             ]
+                        },
+                        "family": {
+                            "type": "string",
+                            "maxLength": 60,
+                            "pattern": "^[A-Za-z0-9 _-]*$",
+                            "description": "Name of a font the site or the page's custom CSS loads; tried before `font`."
+                        },
+                        "heading_font": {
+                            "type": "string",
+                            "enum": [
+                                "inherit",
+                                "system-sans",
+                                "system-serif",
+                                "system-rounded",
+                                "system-mono",
+                                "system-slab"
+                            ],
+                            "description": "Font of the name, headings and section titles. inherit: the same as the text, also over a theme that sets its own."
+                        },
+                        "heading_family": {
+                            "type": "string",
+                            "maxLength": 60,
+                            "pattern": "^[A-Za-z0-9 _-]*$",
+                            "description": "Name of a font the site or the page's custom CSS loads; tried before `heading_font`."
                         },
                         "size": {
                             "type": "string",
@@ -384,6 +409,23 @@
                         "light",
                         "dark"
                     ]
+                },
+                "tilt": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "slight",
+                        "strong"
+                    ],
+                    "description": "Turns links and pictures a little off level, each by a different amount."
+                },
+                "image_frame": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "taped"
+                    ],
+                    "description": "taped: pictures and featured links sit in a paper frame held by a strip of tape."
                 }
             },
             "description": "Design patch. Objects (background, text, button) merge into the current values; setting theme resets background, text, button, accent and radius to the theme first."
@@ -1754,6 +1796,109 @@
                 }
             }
         },
+        "props_amazon": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "asin": {
+                    "type": "string",
+                    "pattern": "^([A-Z0-9]{10})?$",
+                    "description": "Amazon product id (ASIN): ten capital letters and digits, the part after /dp/ in the product address. Empty means none. The marketplace and the partner tag are site settings."
+                },
+                "display": {
+                    "type": "string",
+                    "enum": [
+                        "card",
+                        "button"
+                    ]
+                },
+                "button_text": {
+                    "type": "string",
+                    "maxLength": 40
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "Shown instead of Amazon's product title, and whenever Amazon supplies none."
+                },
+                "subtitle": {
+                    "type": "string",
+                    "maxLength": 160
+                }
+            }
+        },
+        "patch_amazon": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "asin": {
+                    "type": "string",
+                    "pattern": "^([A-Z0-9]{10})?$",
+                    "description": "Amazon product id (ASIN): ten capital letters and digits, the part after /dp/ in the product address. Empty means none. The marketplace and the partner tag are site settings."
+                },
+                "display": {
+                    "type": "string",
+                    "enum": [
+                        "card",
+                        "button"
+                    ]
+                },
+                "button_text": {
+                    "type": "string",
+                    "maxLength": 40
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "Shown instead of Amazon's product title, and whenever Amazon supplies none."
+                },
+                "subtitle": {
+                    "type": "string",
+                    "maxLength": 160
+                }
+            }
+        },
+        "new_amazon": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "type",
+                "props"
+            ],
+            "properties": {
+                "type": {
+                    "const": "amazon"
+                },
+                "parent_id": {
+                    "$ref": "#/$defs/block_ref_or_null"
+                },
+                "visible": {
+                    "type": "boolean"
+                },
+                "schedule": {
+                    "$ref": "#/$defs/schedule"
+                },
+                "pinned": {
+                    "type": "boolean"
+                },
+                "animation": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "pulse",
+                        "shake",
+                        "wobble",
+                        "shimmer"
+                    ]
+                },
+                "tracking": {
+                    "type": "boolean"
+                },
+                "props": {
+                    "$ref": "#/$defs/props_amazon"
+                }
+            }
+        },
         "props_embed": {
             "type": "object",
             "additionalProperties": false,
@@ -2224,6 +2369,19 @@
                         "list",
                         "grid"
                     ]
+                },
+                "bleed": {
+                    "type": "boolean",
+                    "description": "With a background: the section is a band as wide as the page; its blocks stay in the column."
+                },
+                "edge": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "chipped",
+                        "flecked"
+                    ],
+                    "description": "With a background: a rough top edge, like paint chipped over what is above."
                 }
             }
         },
@@ -2282,6 +2440,19 @@
                         "list",
                         "grid"
                     ]
+                },
+                "bleed": {
+                    "type": "boolean",
+                    "description": "With a background: the section is a band as wide as the page; its blocks stay in the column."
+                },
+                "edge": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "chipped",
+                        "flecked"
+                    ],
+                    "description": "With a background: a rough top edge, like paint chipped over what is above."
                 }
             }
         },
@@ -2919,6 +3090,9 @@
                             "$ref": "#/$defs/new_product"
                         },
                         {
+                            "$ref": "#/$defs/new_amazon"
+                        },
+                        {
                             "$ref": "#/$defs/new_embed"
                         },
                         {
@@ -2995,6 +3169,9 @@
                         },
                         {
                             "$ref": "#/$defs/patch_product"
+                        },
+                        {
+                            "$ref": "#/$defs/patch_amazon"
                         },
                         {
                             "$ref": "#/$defs/patch_embed"

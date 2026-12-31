@@ -190,6 +190,20 @@ defined( 'WP_CLI' ) || exit; // Needs WordPress loaded by WP-CLI (wp eval-file).
 		}
 		$doc['blocks'][] = $b;
 	}
+	// Three QR codes, each its own traffic source.
+	$qr_codes                    = [
+		'ces-2027-booth' => [ 'CES 2027 booth', 23 ],
+		'business-card'  => [ 'Business card', 9 ],
+		'podcast-flyer'  => [ 'Podcast flyer', 14 ],
+	];
+	$doc['settings']['qr_codes'] = [];
+	foreach ( $qr_codes as $code => [ $name ] ) {
+		$doc['settings']['qr_codes'][] = [
+			'id'   => $ulid(),
+			'name' => $name,
+			'code' => $code,
+		];
+	}
 	wp_set_current_user( 1 );
 	$r = ( new PageValidator() )->validate( $doc, 1 );
 	if ( ! $r->is_valid() ) {
@@ -298,6 +312,39 @@ defined( 'WP_CLI' ) || exit; // Needs WordPress loaded by WP-CLI (wp eval-file).
 					);
 					++$rows;
 				}
+			}
+		}
+	}
+	// Scans of each QR code over the last week; about two in three go on to click a link.
+	foreach ( $qr_codes as $code => [ , $scans ] ) {
+		for ( $scan = 0; $scan < $scans; $scan++ ) {
+			$time = strtotime( gmdate( 'Y-m-d', time() - mt_rand( 0, 5 ) * DAY_IN_SECONDS ) . ' UTC' ) + mt_rand( 14 * HOUR_IN_SECONDS, 23 * HOUR_IN_SECONDS );
+			$base = [
+				'page_id'      => $post->ID,
+				'visitor_hash' => md5( $code . $scan ),
+				'device'       => 'mobile',
+				'os'           => mt_rand( 0, 1 ) ? 'iOS' : 'Android',
+				'utm_source'   => \CrazyLinks\Analytics\QrCodes::SOURCE_PREFIX . $code,
+				'utm_medium'   => \CrazyLinks\Analytics\QrCodes::MEDIUM,
+			];
+			$wpdb->insert(
+				$ev,
+				$base + [
+					'type' => 'view',
+					'ts'   => gmdate( 'Y-m-d H:i:s', $time ),
+				]
+			);
+			++$rows;
+			if ( mt_rand( 0, 100 ) < 65 ) {
+				$wpdb->insert(
+					$ev,
+					$base + [
+						'type'     => 'click',
+						'block_id' => $links[ ( $scan + strlen( $code ) ) % 3 ],
+						'ts'       => gmdate( 'Y-m-d H:i:s', $time + 15 ),
+					]
+				);
+				++$rows;
 			}
 		}
 	}

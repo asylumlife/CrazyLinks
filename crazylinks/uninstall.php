@@ -57,6 +57,7 @@ if ( ! function_exists( 'crazylinks_uninstall_site' ) ) {
 			'crazylinks_ai_usage',
 			'crazylinks_store_last',
 			'crazylinks_store_gen',
+			'crazylinks_amazon_gen',
 			'crazylinks_mailchimp_webhook_secret',
 			'crazylinks_sync_backfill',
 		);

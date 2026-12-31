@@ -493,15 +493,20 @@ final class Summary {
 	 * the in-app browser (apps often send no referrer, but their browser names itself), then the
 	 * referring site. Different spellings of one platform share a key.
 	 *
-	 * @param string $utm     utm_source of the view, or ''.
-	 * @param string $in_app  In-app browser token, or ''.
-	 * @param string $host    Referrer host, or ''.
-	 * @param bool   $matched False for a click whose view was not found.
+	 * @param string                $utm     utm_source of the view, or ''.
+	 * @param string                $in_app  In-app browser token, or ''.
+	 * @param string                $host    Referrer host, or ''.
+	 * @param bool                  $matched False for a click whose view was not found.
+	 * @param array<string, string> $qr_names Names of the page's QR codes by code (QrCodes::names()), for their labels.
 	 * @return array{0:string, 1:string} Key and label.
 	 */
-	public static function source_name( string $utm, string $in_app, string $host, bool $matched = true ): array {
+	public static function source_name( string $utm, string $in_app, string $host, bool $matched = true, array $qr_names = [] ): array {
 		$utm = strtolower( trim( $utm ) );
 		if ( '' !== $utm ) {
+			$qr = QrCodes::source( $utm, $qr_names );
+			if ( $qr ) {
+				return $qr;
+			}
 			foreach ( self::PLATFORMS as $key => [ $label, , $aliases ] ) {
 				if ( $key === $utm || in_array( $utm, $aliases, true ) || strtolower( $label ) === $utm ) {
 					return [ $key, $label ];
@@ -547,8 +552,9 @@ final class Summary {
 		$events          = self::events_table();
 		$sources         = [];
 		$links           = [];
-		$bucket          = static function ( string $utm, string $in_app, string $host, bool $matched ) use ( &$sources ): string {
-			[ $key, $label ]   = self::source_name( $utm, $in_app, $host, $matched );
+		$qr_names        = QrCodes::names( $page_id );
+		$bucket          = static function ( string $utm, string $in_app, string $host, bool $matched ) use ( &$sources, $qr_names ): string {
+			[ $key, $label ]   = self::source_name( $utm, $in_app, $host, $matched, $qr_names );
 			$sources[ $key ] ??= [
 				'source' => $key,
 				'label'  => $label,
@@ -670,6 +676,10 @@ final class Summary {
 			if ( ! empty( $props[ $key ] ) && is_string( $props[ $key ] ) ) {
 				return $props[ $key ];
 			}
+		}
+		if ( 'amazon' === ( $block['type'] ?? '' ) && ! empty( $props['asin'] ) && is_string( $props['asin'] ) ) {
+			/* translators: %s: Amazon product id (ASIN). */
+			return sprintf( __( 'Amazon product %s', 'crazylinks' ), $props['asin'] );
 		}
 		if ( 'payment' === ( $block['type'] ?? '' ) ) {
 			// A payment button without its own label shows the service's default one ("Support me on Ko-fi").

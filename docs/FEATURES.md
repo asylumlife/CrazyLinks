@@ -1,6 +1,6 @@
 # CrazyLinks feature tour
 
-Everything CrazyLinks can do, with an example of each. The screenshots come from a demo page on a local test site, and the analytics numbers in them are made up. They were taken at version 0.3.7, and the subscribers shown are made up too.
+Everything CrazyLinks can do, with an example of each. The screenshots come from a demo page on a local test site, and the analytics numbers in them are made up. They were taken at version 0.3.8, and the subscribers shown are made up too.
 
 - [The page](#the-page)
 - [Links](#links)
@@ -10,6 +10,7 @@ Everything CrazyLinks can do, with an example of each. The screenshots come from
 - [Themes and design](#themes-and-design)
 - [The editor](#the-editor)
 - [Analytics](#analytics)
+- [QR codes](#qr-codes)
 - [Email sign-ups](#email-sign-ups)
 - [AI editing and Claude Desktop](#ai-editing-and-claude-desktop)
 - [Page settings and site settings](#page-settings-and-site-settings)
@@ -81,6 +82,11 @@ Shows a product from WooCommerce on the same site or from a separate WooCommerce
 <img src="screenshots/tour/product.png" width="340" alt="A single product card with picture, name, price and Buy button">
 <img src="screenshots/tour/product-newest.png" width="340" alt="The three newest products, each with a Buy button">
 
+
+### Amazon product
+
+Paste a product's Amazon link and the block links to it with your Amazon Associates partner tag, as a card or a link button, and counts the clicks. If your Associates account has Creators API access, add the credentials under Settings → Amazon and the block shows Amazon's own picture and title for the product. Without API access it works as a link with the title you give it. The Associates disclosure is printed once per page.
+
 ### Payment buttons
 
 Buttons for Buy Me a Coffee, Ko-fi, PayPal.me, Venmo, Cash App, Stripe Payment Links, Patreon and GoFundMe. The button opens the service itself; no money passes through your site.
@@ -110,7 +116,7 @@ A Section groups blocks inside a styled container with its own heading, descript
 
 <img src="screenshots/tour/section.png" width="340" alt="A Section with a gradient background holding two links">
 
-A Section can be collapsible, and can lay its links out in a two-column grid.
+A Section can be collapsible, and can lay its links out in a two-column grid. A Section with a background can also be a full-width band, with a chipped top edge that paints over whatever is above it; stack a few in different colours for a torn-poster look.
 
 <img src="screenshots/tour/section-grid.png" width="340" alt="A collapsible Section with four links in a two-column grid">
 
@@ -120,9 +126,11 @@ Any block or Section can be shown only between two dates, or on chosen days and 
 
 ## Themes and design
 
-There are 14 themes, and every one meets WCAG AA contrast. On top of a theme you can change any colour, the fonts, the button shape and fill, and the background (solid, gradient, image or pattern).
+There are 15 themes, and every one meets WCAG AA contrast. On top of a theme you can change any colour, the fonts, the button shape and fill, and the background (solid, gradient, image or pattern).
 
-![The same page in all 14 themes](screenshots/tour/themes.png)
+![The same page in 14 of the themes](screenshots/tour/themes.png)
+
+The Design tab also has a Tilt setting that turns links and pictures a little off level, a Picture frame setting that puts pictures and featured links in a taped paper print, and a separate Heading font. "Your own font" takes the name of a font your site or the page's custom CSS already loads; visitors without it see the built-in font you picked. The Workshop theme turns tilt and the taped frame on.
 
 ![The Design tab of the editor](screenshots/tour/editor-design.png)
 
@@ -170,6 +178,14 @@ The totals, the per-link clicks and the per-source table are also available in t
 
 ![The Analytics tab of the editor](screenshots/tour/editor-analytics.png)
 
+## QR codes
+
+Make a named QR code for each place the page is printed: a conference badge, a flyer, a business card. Every code opens the same page, and each is downloadable as a PNG or as an SVG that prints sharply at any size. The pictures are drawn in the browser, with no outside service involved.
+
+![Three named QR codes in the editor's Settings tab](screenshots/tour/editor-qr-codes.png)
+
+Each QR code is counted as its own traffic source, so the sources table shown under [Analytics](#analytics) lists "QR code: CES 2027 booth" beside Instagram and the rest, with its views, clicks and most clicked links. The Activity list shows which code each visitor scanned. Renaming a code later keeps its picture and its history.
+
 ## Email sign-ups
 
 Sign-ups are stored on your own site, confirmed by email (double opt-in, which can be switched off), and listed on a Subscribers screen with CSV export. Every email carries an unsubscribe link, and sign-ups are covered by WordPress's personal-data export and erasure tools.
@@ -194,7 +210,7 @@ Each page has its own address, search title and description, sharing image, a "h
 
 ![The Settings tab of the editor](screenshots/tour/editor-settings.png)
 
-Site-wide settings cover the URL base, analytics and retention, the store address for product blocks, Mailchimp, and AI editing.
+Site-wide settings cover the URL base, analytics and retention, the store address for product blocks, Amazon Associates details, Mailchimp, and AI editing.
 
 ![The site settings screen](screenshots/admin-settings.png)
 

@@ -39,10 +39,24 @@ if ( $crazylinks_has_bg ) {
 if ( 'grid' === ( $props['layout'] ?? '' ) ) {
 	$crazylinks_classes[] = 'cl-section--grid';
 }
+// A band and a rough top edge both need a background to show.
+$crazylinks_edge = $crazylinks_has_bg ? \CrazyLinks\Render\Renderer::choice( $props, 'edge', [ 'chipped', 'flecked' ], '' ) : '';
+if ( $crazylinks_has_bg && ! empty( $props['bleed'] ) ) {
+	$crazylinks_classes[] = 'cl-section--bleed';
+}
+if ( '' !== $crazylinks_edge ) {
+	$crazylinks_classes[] = 'cl-section--edge';
+	$crazylinks_classes[] = 'cl-section--edge-' . $crazylinks_edge;
+}
 
 $crazylinks_style = '';
 if ( $crazylinks_has_bg ) {
 	$crazylinks_style .= 'background:' . \CrazyLinks\Render\Tokens::background_css( (array) $props['background'] ) . ';';
+}
+if ( '' !== $crazylinks_edge ) {
+	// The edge is painted in the colour the section's background starts with.
+	$crazylinks_samples = \CrazyLinks\Render\Contrast::background_samples( (array) $props['background'] );
+	$crazylinks_style  .= '--cl-edge:' . \CrazyLinks\Render\Tokens::hex( $crazylinks_samples[0] ?? null, '#ffffff' ) . ';';
 }
 $crazylinks_ink = \CrazyLinks\Render\Contrast::section_text( $props, $ctx->page_text );
 if ( '' !== $crazylinks_ink ) {

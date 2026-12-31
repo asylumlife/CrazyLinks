@@ -447,7 +447,7 @@ final class OpsApplier {
 		$design = (array) ( $doc['design'] ?? [] );
 		unset( $patch['custom_css'] );
 		if ( isset( $patch['theme'] ) && ( $design['theme'] ?? '' ) !== $patch['theme'] ) {
-			foreach ( [ 'background', 'text', 'button', 'accent', 'radius' ] as $key ) {
+			foreach ( [ 'background', 'text', 'button', 'accent', 'radius', 'tilt', 'image_frame' ] as $key ) {
 				unset( $design[ $key ] );
 			}
 		}

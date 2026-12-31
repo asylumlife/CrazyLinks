@@ -253,6 +253,7 @@ final class EditingGuide {
 		$notes = [
 			'group'   => ' (a Section: other blocks join it with parent_id; sections never nest)',
 			'product' => ' (use `crazylinks-search-products` to get a `product_id`; the store address is a site setting)',
+			'amazon'  => ' (a product on Amazon; `asin` is the ten-character id after /dp/ in a product address the user gave, never invented; the link, marketplace and partner tag are site settings)',
 		];
 		$line  = '### ' . $block['type'] . ( $notes[ $block['type'] ] ?? '' );
 		if ( $block['required'] ) {

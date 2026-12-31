@@ -44,6 +44,13 @@ final class Settings {
 			'fetch_oembed'              => true,
 			// Product block: address of a separate WooCommerce store (https). Empty uses WooCommerce on this site, if active.
 			'store_url'                 => '',
+			// Amazon product block: the Associates partner tag and marketplace build the link; the Creators
+			// API credentials add the product's title and image. The secret is never sent to the browser.
+			'amazon_partner_tag'        => '',
+			'amazon_marketplace'        => 'www.amazon.com',
+			'amazon_credential_id'      => '',
+			'amazon_credential_secret'  => '',
+			'amazon_disclosure'         => true,
 			// Email service for sign-up blocks routed to it (SPEC §11). '' = local list only.
 			'subscriber_adapter'        => '',
 			// Never sent to the browser or returned by REST; the settings field shows a mask.
@@ -197,6 +204,43 @@ final class Settings {
 	}
 
 	/**
+	 * Amazon settings (only when the form carried the Amazon section). An invalid value keeps the
+	 * previous one; the secret field shows a mask, and posting the mask back keeps the saved secret.
+	 *
+	 * @param array<string, mixed> $input Raw input.
+	 * @param array<string, mixed> $out   Sanitized settings so far.
+	 * @return array<string, mixed>
+	 */
+	private static function sanitize_amazon( array $input, array $out ): array {
+		$market = (string) $input['amazon_marketplace'];
+		if ( isset( Amazon\Products::MARKETPLACES[ $market ] ) ) {
+			$out['amazon_marketplace'] = $market;
+		}
+		$out['amazon_disclosure'] = ! empty( $input['amazon_disclosure'] );
+		$fields                   = [
+			'amazon_partner_tag'       => [ [ Amazon\Products::class, 'sanitize_tag' ], __( 'The Amazon partner tag can only hold letters, numbers, hyphens and underscores (for example mysite-20). The previous value was kept.', 'crazylinks' ) ],
+			'amazon_credential_id'     => [ [ Amazon\Products::class, 'sanitize_credential' ], __( 'That does not look like an Amazon credential ID. The previous value was kept.', 'crazylinks' ) ],
+			'amazon_credential_secret' => [ [ Amazon\Products::class, 'sanitize_credential' ], __( 'That does not look like an Amazon credential secret. The previous value was kept.', 'crazylinks' ) ],
+		];
+		foreach ( $fields as $key => [ $clean, $message ] ) {
+			if ( ! array_key_exists( $key, $input ) ) {
+				continue;
+			}
+			$raw = trim( (string) $input[ $key ] );
+			if ( 'amazon_credential_secret' === $key && Subscribers\Integrations::is_mask( $raw ) ) {
+				continue;
+			}
+			$value = $clean( $raw );
+			if ( '' !== $raw && '' === $value ) {
+				add_settings_error( self::OPTION, 'crazylinks_' . $key, $message );
+				continue;
+			}
+			$out[ $key ] = $value;
+		}
+		return $out;
+	}
+
+	/**
 	 * Sanitizes the whole option (register_setting callback).
 	 *
 	 * @param mixed $input Raw input.
@@ -238,6 +282,10 @@ final class Settings {
 				$out['store_url'] = $store;
 			}
 		}
+		// Amazon: the form always posts the marketplace, and so does our own output (second pass).
+		if ( array_key_exists( 'amazon_marketplace', $input ) ) {
+			$out = self::sanitize_amazon( $input, $out );
+		}
 		// Integrations: present in the form and in our own output (second pass of a first save).
 		if ( array_key_exists( 'subscriber_adapter', $input ) ) {
 			$out = Subscribers\Integrations::sanitize( $input, $out );
@@ -255,6 +303,12 @@ final class Settings {
 		}
 		if ( ( $out['store_url'] ?? '' ) !== ( $old['store_url'] ?? '' ) ) {
 			Woo\Store::flush();
+		}
+		foreach ( [ 'amazon_partner_tag', 'amazon_marketplace', 'amazon_credential_id', 'amazon_credential_secret' ] as $key ) {
+			if ( ( $out[ $key ] ?? '' ) !== ( $old[ $key ] ?? '' ) ) {
+				Amazon\Products::flush();
+				break;
+			}
 		}
 		Render\Cache::bump();
 		return $out;

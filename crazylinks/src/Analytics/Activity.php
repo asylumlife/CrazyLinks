@@ -49,6 +49,7 @@ final class Activity {
 	 */
 	public static function visits( int $page_id, string $from, string $to, array $titles = [], int $page = 1, int $per_page = self::PER_PAGE ): array {
 		global $wpdb;
+		$qr_names        = QrCodes::names( $page_id );
 		[ $start, $end ] = Summary::day_bounds( $from, $to );
 		$events          = Summary::events_table();
 		$per_page        = max( 1, min( self::MAX_PER_PAGE, $per_page ) );
@@ -123,7 +124,7 @@ final class Activity {
 		}
 		foreach ( $visits as $events_of_visit ) {
 			if ( $events_of_visit ) {
-				$out['visits'][] = self::visit( $events_of_visit, $titles );
+				$out['visits'][] = self::visit( $events_of_visit, $titles, $qr_names );
 			}
 		}
 		return $out;
@@ -133,10 +134,11 @@ final class Activity {
 	 * Shapes one visit from its events (oldest first).
 	 *
 	 * @param array<int, array<string, mixed>> $rows   Event rows.
-	 * @param array<string, string>            $titles Link titles.
+	 * @param array<string, string>            $titles   Link titles.
+	 * @param array<string, string>            $qr_names Names of the page's QR codes by code.
 	 * @return array{started:int, source:string, label:string, device:string, os:string, views:int, clicks:int, events:array<int, array{ts:int, type:string, title:string}>}
 	 */
-	private static function visit( array $rows, array $titles ): array {
+	private static function visit( array $rows, array $titles, array $qr_names = [] ): array {
 		$view = null;
 		foreach ( $rows as $row ) {
 			if ( 'view' === $row['type'] ) {
@@ -146,7 +148,7 @@ final class Activity {
 		}
 		$first           = $rows[0];
 		[ $key, $label ] = $view
-			? Summary::source_name( (string) $view['utm'], (string) $view['in_app'], (string) $view['host'], true )
+			? Summary::source_name( (string) $view['utm'], (string) $view['in_app'], (string) $view['host'], true, $qr_names )
 			: Summary::source_name( '', (string) $first['in_app'], '', false );
 		$events          = [];
 		$views           = 0;

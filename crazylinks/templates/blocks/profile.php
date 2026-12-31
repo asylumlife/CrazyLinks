@@ -18,11 +18,15 @@ $crazylinks_tag    = $ctx->title_tag();
 // Nothing to show: stop before an image is rendered, because the first image rendered on a page is
 // marked as its eager, high-priority one.
 $crazylinks_may_have_avatar = ! empty( $profile['avatar'] ) && wp_attachment_is_image( (int) $profile['avatar'] );
-if ( '' === $crazylinks_name && ! $crazylinks_may_have_avatar && empty( $profile['bio'] ) ) {
+// The banner is drawn only by the banner and hero header layouts. One on its own is a header.
+$crazylinks_may_have_banner = in_array( $crazylinks_layout, [ 'banner', 'hero' ], true )
+	&& ! empty( $profile['banner'] )
+	&& wp_attachment_is_image( (int) $profile['banner'] );
+if ( '' === $crazylinks_name && ! $crazylinks_may_have_avatar && ! $crazylinks_may_have_banner && empty( $profile['bio'] ) ) {
 	return;
 }
 $crazylinks_focal        = \CrazyLinks\Render\Renderer::focal_style( $profile['banner_focal_point'] ?? null );
-$crazylinks_banner       = in_array( $crazylinks_layout, [ 'banner', 'hero' ], true ) && ! empty( $profile['banner'] )
+$crazylinks_banner       = $crazylinks_may_have_banner
 	? $renderer->image(
 		(int) $profile['banner'],
 		'cl-banner',
@@ -49,7 +53,7 @@ $crazylinks_avatar = ! empty( $profile['avatar'] )
 	)
 	: '';
 
-if ( '' === $crazylinks_name && '' === $crazylinks_avatar && empty( $profile['bio'] ) ) {
+if ( '' === $crazylinks_name && '' === $crazylinks_avatar && '' === $crazylinks_banner && empty( $profile['bio'] ) ) {
 	return;
 }
 ?>

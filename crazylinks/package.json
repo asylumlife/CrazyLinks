@@ -1,6 +1,6 @@
 {
   "name": "crazylinks",
-  "version": "0.3.7",
+  "version": "0.3.9",
   "private": true,
   "description": "CrazyLinks admin page editor (React).",
   "license": "GPL-2.0-or-later",
@@ -35,7 +35,8 @@
     "@wordpress/data": "11.1.0",
     "@wordpress/dom-ready": "5.1.0",
     "@wordpress/element": "10.1.0",
-    "@wordpress/i18n": "7.1.0"
+    "@wordpress/i18n": "7.1.0",
+    "qrcode-generator": "^1.4.4"
   },
   "overrides": {
     "serialize-javascript": "7.1.3",

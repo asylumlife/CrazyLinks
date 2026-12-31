@@ -1111,6 +1111,19 @@
 	padding: 8px 16px;
 }
 
+.cl-page .cl-amazon .cl-product__img,
+.cl-page .cl-amazon .cl-link__thumb {
+	object-fit: contain;
+	background: #fff;
+}
+
+.cl-page .cl-amazon__note {
+	margin: 6px 0 0;
+	font-size: .75em;
+	text-align: center;
+	color: var(--cl-muted);
+}
+
 .cl-page .cl-product__empty {
 	margin: 0;
 	padding: 12px;
@@ -1353,6 +1366,189 @@
 	border-radius: 999px;
 	background: transparent;
 	color: inherit;
+}
+
+/* Heading font: the name, headings and section titles */
+.cl-page .cl-profile__name,
+.cl-page .cl-heading,
+.cl-page .cl-section__title {
+	font-family: var(--cl-head-font,var(--cl-font));
+}
+
+/* Bands: a section with a background as wide as the page; its blocks stay in the column */
+.cl-page:has(.cl-section--bleed),
+.cl-page.cl-tilt-slight,
+.cl-page.cl-tilt-strong {
+	overflow-x: clip;
+}
+
+.cl-page .cl-section--bleed {
+	margin-inline: calc(50% - 50vw);
+	padding: 36px calc(50vw - 50%);
+	border-radius: 0;
+}
+
+.cl-page .cl-block--group:has(> .cl-section--bleed)+.cl-block--group:has(> .cl-section--bleed) {
+	margin-top: calc(var(--cl-gap) * -1);
+}
+
+/* Rough top edge of a section, in the section's colour, over whatever is above it */
+.cl-page .cl-section--edge {
+	--cl-edge-h: 30px;
+	position: relative;
+	margin-top: var(--cl-edge-h);
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+.cl-page .cl-block--group:has(> .cl-section--bleed)+.cl-block--group>.cl-section--edge.cl-section--bleed {
+	margin-top: 0;
+}
+
+.cl-page .cl-section--edge::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: calc(100% - 1px);
+	height: var(--cl-edge-h);
+	background: var(--cl-edge);
+	-webkit-mask: var(--cl-edge-mask) 0 100%/640px 100% repeat-x;
+	mask: var(--cl-edge-mask) 0 100%/640px 100% repeat-x;
+	pointer-events: none;
+}
+
+.cl-page .cl-section--edge-chipped {
+	--cl-edge-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40L0 22L6 22L8 23L14 24L18 22L21 22L23 21L27 22L29 21L33 30L38 29L43 28L46 27L52 31L54 30L62 28L73 25L76 24L81 25L92 28L95 26L101 25L103 23L109 22L120 22L123 22L126 26L137 25L143 23L146 23L150 22L154 25L165 23L170 24L175 25L183 24L186 25L188 25L193 21L199 21L202 21L204 24L212 23L223 21L226 21L229 18L231 19L237 18L241 17L246 19L257 22L268 21L271 17L276 20L278 24L284 24L286 23L289 22L295 21L299 22L305 23L309 24L313 23L315 24L326 25L332 28L338 27L342 25L348 26L350 26L353 24L361 25L372 24L378 34L386 34L389 31L392 31L403 28L414 27L417 33L420 32L428 29L432 21L436 21L444 20L450 21L458 22L461 22L463 23L465 22L468 24L470 23L481 22L483 20L486 21L489 22L493 22L504 21L509 22L513 21L516 20L520 18L525 20L528 21L534 24L545 27L553 25L557 24L565 21L571 18L577 19L579 20L584 19L588 18L593 22L596 19L604 21L609 22L620 21L622 21L625 19L628 19L632 26L640 22L640 40Z'/%3E%3C/svg%3E");
+}
+
+.cl-page .cl-section--edge-flecked {
+	--cl-edge-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40L0 22L2 22L6 26L11 26L14 24L19 24L24 27L27 24L38 26L41 22L49 22L54 22L57 23L61 23L64 23L67 22L78 21L89 22L100 25L103 24L105 23L110 23L121 24L132 22L134 18L142 9L153 10L161 10L164 11L175 12L186 14L189 19L192 17L197 19L203 19L209 26L213 20L224 19L230 21L235 22L240 22L251 23L255 23L258 24L263 24L269 21L275 20L286 17L292 16L303 17L308 14L312 20L315 22L318 22L320 20L323 20L325 17L330 21L333 20L341 20L344 19L350 20L361 19L372 17L375 17L380 22L391 20L395 21L398 21L401 20L412 21L415 21L418 22L420 23L423 23L431 23L433 20L435 23L446 24L450 26L455 15L458 15L460 14L471 19L476 18L478 29L481 28L486 26L490 18L498 16L509 16L520 18L523 20L526 19L530 17L541 18L545 20L553 18L556 19L560 20L562 22L570 23L573 23L575 23L586 23L591 23L599 22L610 24L618 24L626 23L629 23L632 22L635 23L640 22L640 40ZM541 16L540 17L538 17L538 15L540 14ZM595 12L593 15L590 12L593 11ZM336 7L334 10L332 9L331 6L334 5ZM233 16L232 18L230 18L228 16L230 15L232 15ZM334 11L331 13L330 11L331 10ZM353 14L352 15L350 15L348 14L350 12L352 13ZM279 7L279 8L275 8L273 7L274 5L279 4ZM237 9L234 12L232 9L234 6ZM240 7L237 11L235 7L237 5ZM481 16L480 17L478 18L477 16L479 15L480 15ZM161 12L158 14L156 14L156 11L159 9ZM267 16L266 19L263 18L260 16L263 13L267 14ZM423 8L421 9L419 9L420 7L421 7ZM161 15L160 16L158 17L157 15L158 13L160 14ZM151 9L149 12L147 11L146 9L147 7L150 8ZM14 5L13 7L10 7L9 5L10 2L12 2ZM178 4L177 6L173 5L173 2L177 0ZM65 9L64 10L62 10L62 8L64 8ZM467 16L465 17L463 16L465 15ZM600 8L599 9L596 9L597 6L599 5ZM120 15L117 17L115 15L117 13ZM575 7L572 10L568 8L568 5L572 4ZM253 8L252 11L248 10L247 8L248 6L252 5ZM374 13L373 15L371 15L370 13L370 12L372 13ZM589 6L587 8L584 8L582 6L584 4L587 3ZM507 13L506 15L504 14L502 13L503 11L506 11Z'/%3E%3C/svg%3E");
+}
+
+/* Tilt: links and pictures sit a little off level, each block by a different amount */
+.cl-page.cl-tilt-slight {
+	--cl-tilt: .6deg;
+}
+
+.cl-page.cl-tilt-strong {
+	--cl-tilt: 1.2deg;
+}
+
+.cl-page .cl-block:nth-child(4n+1),
+.cl-page .cl-gallery__item:nth-child(4n+2) {
+	--cl-tilt-k: -1;
+}
+
+.cl-page .cl-block:nth-child(4n+2),
+.cl-page .cl-gallery__item:nth-child(4n+3) {
+	--cl-tilt-k: .7;
+}
+
+.cl-page .cl-block:nth-child(4n+3),
+.cl-page .cl-gallery__item:nth-child(4n) {
+	--cl-tilt-k: -.5;
+}
+
+.cl-page .cl-block:nth-child(4n),
+.cl-page .cl-gallery__item:nth-child(4n+1) {
+	--cl-tilt-k: 1;
+}
+
+.cl-page.cl-tilt-slight .cl-link,
+.cl-page.cl-tilt-strong .cl-link {
+	rotate: calc(var(--cl-tilt) * var(--cl-tilt-k,0));
+}
+
+.cl-page.cl-tilt-slight .cl-link--featured,
+.cl-page.cl-tilt-strong .cl-link--featured {
+	rotate: calc(var(--cl-tilt) * var(--cl-tilt-k,0) * 1.5);
+}
+
+.cl-page.cl-tilt-slight .cl-figure,
+.cl-page.cl-tilt-strong .cl-figure,
+.cl-page.cl-tilt-slight .cl-gallery__figure,
+.cl-page.cl-tilt-strong .cl-gallery__figure {
+	rotate: calc(var(--cl-tilt) * var(--cl-tilt-k,0) * 2.5);
+}
+
+/* Taped frame: pictures and featured links on a paper print held by a strip of tape */
+.cl-page.cl-frame-taped {
+	--cl-paper: #f7efdc;
+	--cl-paper-ink: #1f1a14;
+}
+
+.cl-page.cl-frame-taped .cl-figure,
+.cl-page.cl-frame-taped .cl-gallery__figure,
+.cl-page.cl-frame-taped .cl-link--featured {
+	position: relative;
+	padding: 8px 8px 10px;
+	overflow: visible;
+	border: 0;
+	border-radius: 2px;
+	background: var(--cl-paper);
+	color: var(--cl-paper-ink);
+	box-shadow: 0 10px 22px rgba(0,0,0,.28);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.cl-page.cl-frame-taped .cl-figure::before,
+.cl-page.cl-frame-taped .cl-gallery__figure::before,
+.cl-page.cl-frame-taped .cl-link--featured::before {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	top: -11px;
+	left: 50%;
+	width: 84px;
+	height: 24px;
+	margin-left: -42px;
+	background: rgba(231,203,122,.84);
+	box-shadow: 0 1px 2px rgba(0,0,0,.18);
+	rotate: -3deg;
+	pointer-events: none;
+}
+
+.cl-page.cl-frame-taped .cl-section__title,
+.cl-page.cl-frame-taped .cl-section__desc {
+	margin-bottom: 16px;
+}
+
+.cl-page.cl-frame-taped .cl-gallery__figure {
+	padding: 5px 5px 6px;
+}
+
+.cl-page.cl-frame-taped .cl-gallery__figure::before {
+	top: -7px;
+	width: 44px;
+	height: 14px;
+	margin-left: -22px;
+}
+
+.cl-page.cl-frame-taped .cl-gallery {
+	gap: 14px;
+}
+
+.cl-page.cl-frame-taped .cl-image,
+.cl-page.cl-frame-taped .cl-gallery__img,
+.cl-page.cl-frame-taped .cl-gallery__link,
+.cl-page.cl-frame-taped .cl-link__cover {
+	border-radius: 1px;
+}
+
+.cl-page.cl-frame-taped .cl-figure__caption,
+.cl-page.cl-frame-taped .cl-gallery__caption {
+	color: var(--cl-paper-ink);
+}
+
+.cl-page.cl-frame-taped .cl-link--featured .cl-link__body {
+	padding: 10px 6px 2px;
+}
+
+.cl-page.cl-frame-taped .cl-link--featured .cl-link__cover {
+	transition: none;
+	transform: none;
 }
 
 /* Animations (honour reduced motion) */

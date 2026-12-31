@@ -44,4 +44,17 @@ class FocalPointTest extends TestCase {
 		$this->assertSame( 'object-position:100% 0%', Renderer::focal_style( [ 'x' => 7, 'y' => -3 ] ) );
 		$this->assertFalse( $this->validate_as_admin( $this->doc( [ [ 'type' => 'link', 'props' => [ 'title' => 'F', 'url' => 'https://example.com', 'focal_point' => [ 'x' => 2, 'y' => 0 ] ] ] ] ) )->is_valid() );
 	}
+
+	public function test_banner_alone_is_a_header_in_the_banner_layout_only(): void {
+		$id             = $this->image();
+		$doc            = $this->doc( [] );
+		$doc['profile'] = [
+			'header_layout' => 'banner',
+			'banner'        => $id,
+		];
+		$this->assertStringContainsString( 'cl-profile__banner', $this->render_as_admin( $doc ) );
+
+		$doc['profile']['header_layout'] = 'centered';
+		$this->assertStringNotContainsString( 'cl-profile__banner', $this->render_as_admin( $doc ) );
+	}
 }

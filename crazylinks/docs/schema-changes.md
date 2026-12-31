@@ -2,6 +2,47 @@
 
 All additions are optional; documents written before them validate and render as before.
 
+## 2026-12-31: tilt, picture frame, heading font, bands and rough edges
+
+`design`:
+
+| Token | Values | Default |
+|---|---|---|
+| `tilt` | `none` `slight` `strong`: links, pictures and gallery pictures sit a little off level, each block by a different amount (`cl-tilt-slight` / `cl-tilt-strong` on `.cl-page`) | `none` |
+| `image_frame` | `none` `taped`: image blocks, gallery pictures and featured links sit on a paper print held by a strip of tape (`cl-frame-taped`) | `none` |
+| `text.font`, `text.heading_font` | the font enum gained `system-slab`; `heading_font` also takes `inherit` (the text font, even over a theme that sets its own) and is the font of the name, headings and section titles (`--cl-head-font`) | `heading_font`: `inherit` |
+| `text.family`, `text.heading_family` | `^[A-Za-z0-9 _-]*$`, 60: the name of a font the site or the page's custom CSS loads, tried before the built-in stack | none |
+
+`props_group` (both need a `background`; without one they do nothing):
+
+| Prop | Values | Default |
+|---|---|---|
+| `bleed` | bool: the section is a band as wide as the page (`cl-section--bleed`); its blocks stay in the column; vertical padding is fixed at 36px | false |
+| `edge` | `none` `chipped` `flecked`: a rough top edge in the colour the background starts with (`cl-section--edge cl-section--edge-{value}`, `--cl-edge`) | `none` |
+
+- The plugin loads no font files. A named font shows only where the site (theme mode) or the page's custom CSS (`@font-face`) provides it.
+- `tilt` and `image_frame` belong to the theme: choosing a theme clears a page's own values, like colours and buttons. A page can still set `none` over a theme that turns them on.
+- New preset `workshop` (teal, orange buttons, slab headings, `tilt: slight`, `image_frame: taped`).
+- The edge artwork is two inline SVG masks in `frontend.css`; no request is made.
+- `ai-ops.v1.json` regenerated with `php bin/build-ai-schema.php`.
+
+## 2026-12-19: `amazon` block
+
+New block type `amazon` (`props_amazon`, all optional): a product on Amazon with the site's Associates link.
+
+| Prop | Values | Default |
+|---|---|---|
+| `asin` | `^([A-Z0-9]{10})?$`: the Amazon product id (empty = none). The editor takes a pasted product link and stores the id. | none |
+| `display` | `card` `button` (a `cl-link cl-link--classic` button) | `card` |
+| `button_text` | string, 40 | "View on Amazon" |
+| `title` | string, 120; shown instead of Amazon's title, and whenever Amazon supplies none | Amazon's title |
+| `subtitle` | string, 160 | none |
+
+- The link is `https://{marketplace}/dp/{asin}?tag={partner tag}`, built from the `amazon_marketplace` and `amazon_partner_tag` settings, never page JSON. It goes through `/go/{block_id}/` so clicks count (`tracking`) and carries `rel="sponsored nofollow noopener"`.
+- With Creators API credentials (`amazon_credential_id`, `amazon_credential_secret`) the block shows Amazon's title and picture; without them, or when Amazon refuses, it shows its own title and no picture.
+- Product data is cached for 12 hours and a rendered page for at most 12 more. A page whose Amazon data is missing is cached for at most 15 minutes.
+- `ai-ops.v1.json` regenerated with `php bin/build-ai-schema.php`.
+
 ## 2026-11-05: weekly schedules, sections, configurable headings
 
 ### `schedule.weekly` (every block)

@@ -19,7 +19,12 @@ final class Tokens {
 		'system-serif'   => 'ui-serif, Georgia, Cambria, "Times New Roman", serif',
 		'system-rounded' => 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
 		'system-mono'    => 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+		'system-slab'    => 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", ui-serif, Georgia, serif',
 	];
+
+	public const TILTS = [ 'slight', 'strong' ];
+
+	public const FRAMES = [ 'taped' ];
 
 	public const SIZES = [
 		'sm' => '15px',
@@ -134,14 +139,20 @@ final class Tokens {
 	 * @return string[]
 	 */
 	public function classes(): array {
-		return [
-			'cl-layout-' . sanitize_html_class( (string) $this->get( 'layout', 'list' ) ),
-			'cl-shape-' . sanitize_html_class( (string) $this->get( 'button.shape', 'rounded' ) ),
-			'cl-fill-' . sanitize_html_class( (string) $this->get( 'button.fill', 'solid' ) ),
-			'cl-shadow-' . sanitize_html_class( (string) $this->get( 'button.shadow', 'none' ) ),
-			'cl-hover-' . sanitize_html_class( (string) $this->get( 'button.hover', 'lift' ) ),
-			$this->dark ? 'cl-scheme-auto' : 'cl-scheme-fixed',
-		];
+		$tilt  = (string) $this->get( 'tilt', 'none' );
+		$frame = (string) $this->get( 'image_frame', 'none' );
+		return array_merge(
+			[
+				'cl-layout-' . sanitize_html_class( (string) $this->get( 'layout', 'list' ) ),
+				'cl-shape-' . sanitize_html_class( (string) $this->get( 'button.shape', 'rounded' ) ),
+				'cl-fill-' . sanitize_html_class( (string) $this->get( 'button.fill', 'solid' ) ),
+				'cl-shadow-' . sanitize_html_class( (string) $this->get( 'button.shadow', 'none' ) ),
+				'cl-hover-' . sanitize_html_class( (string) $this->get( 'button.hover', 'lift' ) ),
+				$this->dark ? 'cl-scheme-auto' : 'cl-scheme-fixed',
+			],
+			in_array( $tilt, self::TILTS, true ) ? [ 'cl-tilt-' . $tilt ] : [],
+			in_array( $frame, self::FRAMES, true ) ? [ 'cl-frame-' . $frame ] : []
+		);
 	}
 
 	/**
@@ -184,6 +195,19 @@ final class Tokens {
 	 */
 	public static function hex( $value, string $fallback = '' ): string {
 		return is_string( $value ) && preg_match( '/^#[0-9a-fA-F]{3,8}$/', $value ) ? $value : $fallback;
+	}
+
+	/**
+	 * A CSS font-family value: the named font, when there is one, then a built-in stack. The name is
+	 * a font the site or the page's custom CSS loads; visitors without it get the stack.
+	 *
+	 * @param mixed $family Font name (letters, digits, spaces, hyphens, underscores) or nothing.
+	 * @param mixed $font   Key of FONTS.
+	 */
+	public static function font_stack( $family, $font ): string {
+		$stack  = self::FONTS[ is_string( $font ) ? $font : '' ] ?? self::FONTS['system-sans'];
+		$family = is_string( $family ) ? trim( (string) preg_replace( '/[^A-Za-z0-9 _-]/', '', $family ) ) : '';
+		return '' !== $family ? '"' . $family . '", ' . $stack : $stack;
 	}
 
 	/**
@@ -275,12 +299,18 @@ final class Tokens {
 		$background = self::background_css( $bg );
 
 		$accent = self::hex( $d['accent'] ?? null, '#4f46e5' );
-		$font   = self::FONTS[ $txt['font'] ?? 'system-sans' ] ?? self::FONTS['system-sans'];
+		$font   = self::font_stack( $txt['family'] ?? '', $txt['font'] ?? 'system-sans' );
+		// Headings follow the body font unless the design names a heading font of its own.
+		$own     = (string) ( $txt['heading_font'] ?? 'inherit' );
+		$heading = 'inherit' !== $own || ! empty( $txt['heading_family'] )
+			? self::font_stack( $txt['heading_family'] ?? '', 'inherit' !== $own ? $own : ( $txt['font'] ?? 'system-sans' ) )
+			: $font;
 		return [
 			$prefix . 'bg'         => $background,
 			$prefix . 'text'       => self::hex( $txt['color'] ?? null, '#111111' ),
 			$prefix . 'muted'      => self::hex( $txt['muted'] ?? ( $txt['color'] ?? null ), '#555555' ),
 			$prefix . 'font'       => $font,
+			$prefix . 'head-font'  => $heading,
 			$prefix . 'size'       => self::SIZES[ $txt['size'] ?? 'md' ] ?? '16px',
 			$prefix . 'btn'        => self::hex( $btn['color'] ?? null, '#111111' ),
 			$prefix . 'btn-text'   => self::hex( $btn['text_color'] ?? null, '#ffffff' ),

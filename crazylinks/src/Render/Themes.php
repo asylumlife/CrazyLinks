@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Named token presets (SPEC §5). Page tokens are merged over the chosen preset.
  *
- * Every preset is pure token data. `group` is a mood label for pickers; `dark` holds the overrides used when
+ * Every preset is pure token data (colours, fonts, buttons, and optionally `tilt` and `image_frame`). `group` is a mood label for pickers; `dark` holds the overrides used when
  * the visitor prefers a dark colour scheme. tests/integration/ThemeContrastTest.php enforces WCAG AA for every pair.
  */
 final class Themes {
@@ -468,6 +468,34 @@ final class Themes {
 				],
 				'accent'     => '#ffd166',
 				'radius'     => 0,
+			],
+			'workshop'   => [
+				'label'       => __( 'Workshop', 'crazylinks' ),
+				'group'       => 'bold',
+				'background'  => [
+					'type'  => 'solid',
+					'color' => '#0c4750',
+				],
+				'text'        => [
+					'color'        => '#f6ecd8',
+					'muted'        => '#d3e3df',
+					'font'         => 'system-sans',
+					'heading_font' => 'system-slab',
+					'size'         => 'md',
+				],
+				'button'      => [
+					'shape'        => 'rounded',
+					'fill'         => 'solid',
+					'color'        => '#f28c18',
+					'text_color'   => '#14191a',
+					'shadow'       => 'soft',
+					'border_width' => 0,
+					'hover'        => 'lift',
+				],
+				'accent'      => '#f6a13a',
+				'radius'      => 6,
+				'tilt'        => 'slight',
+				'image_frame' => 'taped',
 			],
 		];
 		/**

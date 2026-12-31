@@ -7,6 +7,7 @@
 
 namespace CrazyLinks\Analytics;
 
+use CrazyLinks\Amazon\Products as AmazonProducts;
 use CrazyLinks\PageStore;
 use CrazyLinks\Render\Payments;
 use CrazyLinks\Schema\Ulid;
@@ -28,7 +29,7 @@ final class ClickRedirect {
 	/**
 	 * Block types whose URL can be followed through /go/.
 	 */
-	public const TYPES = [ 'link', 'image', 'payment', 'socials', 'product' ];
+	public const TYPES = [ 'link', 'image', 'payment', 'socials', 'product', 'amazon' ];
 
 	/**
 	 * Sends the redirect and exits. For an unknown page, block or item it marks the request as a
@@ -95,6 +96,9 @@ final class ClickRedirect {
 			$url = self::product_url( $block, $item_id );
 		} elseif ( '' !== $item_id ) {
 			return $not_found;
+		} elseif ( 'amazon' === $block['type'] ) {
+			// Built from the product id and the site's own marketplace and partner tag.
+			$url = AmazonProducts::url( (string) ( $block['props']['asin'] ?? '' ) );
 		} else {
 			$url = 'payment' === $block['type'] ? Payments::resolve( (array) ( $block['props'] ?? [] ) ) : (string) ( $block['props']['url'] ?? '' );
 		}

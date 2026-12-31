@@ -10,6 +10,7 @@ namespace CrazyLinks\Tests;
 use CrazyLinks\Render\Contrast;
 use CrazyLinks\Render\RenderContext;
 use CrazyLinks\Render\Renderer;
+use CrazyLinks\Render\Tokens;
 use CrazyLinks\Schema\PageValidator;
 
 /**
@@ -259,5 +260,88 @@ class SectionHeadingTest extends TestCase {
 			);
 			$this->assertFalse( ( new PageValidator() )->validate( $doc, $this->admin() )->is_valid(), wp_json_encode( $props ) );
 		}
+	}
+
+	public function test_band_and_rough_edge_need_a_background(): void {
+		$look     = [
+			'bleed' => true,
+			'edge'  => 'flecked',
+		];
+		[ $html ] = $this->render( $this->section( $look ) );
+		$this->assertStringNotContainsString( 'cl-section--bleed', $html );
+		$this->assertStringNotContainsString( 'cl-section--edge', $html );
+
+		$look['background'] = [
+			'type' => 'gradient',
+			'from' => '#f28c18',
+			'to'   => '#14191a',
+		];
+		[ $html ]           = $this->render( $this->section( $look ) );
+		$this->assertStringContainsString( 'cl-section--bleed', $html );
+		$this->assertStringContainsString( 'cl-section--edge cl-section--edge-flecked', $html );
+		$this->assertStringContainsString( '--cl-edge:#f28c18;', $html, 'The edge takes the colour the background starts with' );
+	}
+
+	public function test_unknown_edge_is_rejected(): void {
+		$doc    = $this->doc( $this->section( [ 'edge' => 'torn' ] ) );
+		$result = ( new PageValidator() )->validate( $doc, $this->admin() );
+		$this->assertFalse( $result->is_valid() );
+	}
+
+	public function test_tilt_and_frame_add_page_classes_only_when_set(): void {
+		$this->assertSame( [], preg_grep( '/^cl-(tilt|frame)-/', ( new Tokens( [] ) )->classes() ) );
+		$classes = ( new Tokens(
+			[
+				'tilt'        => 'strong',
+				'image_frame' => 'taped',
+			]
+		) )->classes();
+		$this->assertContains( 'cl-tilt-strong', $classes );
+		$this->assertContains( 'cl-frame-taped', $classes );
+		// A page can switch off what its theme turns on.
+		$classes = ( new Tokens(
+			[
+				'theme' => 'workshop',
+				'tilt'  => 'none',
+			]
+		) )->classes();
+		$this->assertNotContains( 'cl-tilt-slight', $classes );
+		$this->assertContains( 'cl-frame-taped', $classes );
+	}
+
+	public function test_heading_font_follows_the_text_font_until_set(): void {
+		$style = ( new Tokens( [ 'text' => [ 'font' => 'system-serif' ] ] ) )->style();
+		$this->assertStringContainsString( '--cl-head-font:' . Tokens::FONTS['system-serif'] . ';', $style );
+
+		$style = ( new Tokens(
+			[
+				'text' => [
+					'family'         => 'Barlow',
+					'heading_font'   => 'system-slab',
+					'heading_family' => 'Sreda',
+				],
+			]
+		) )->style();
+		$this->assertStringContainsString( '--cl-font:"Barlow", ' . Tokens::FONTS['system-sans'] . ';', $style );
+		$this->assertStringContainsString( '--cl-head-font:"Sreda", ' . Tokens::FONTS['system-slab'] . ';', $style );
+	}
+
+	public function test_heading_font_can_follow_the_text_over_a_theme(): void {
+		$design = [
+			'theme' => 'workshop',
+			'text'  => [ 'heading_font' => 'inherit' ],
+		];
+		$style  = ( new Tokens( $design ) )->style();
+		$this->assertStringContainsString( '--cl-head-font:' . Tokens::FONTS['system-sans'] . ';', $style );
+		$doc           = $this->doc();
+		$doc['design'] = $design;
+		$this->assertTrue( ( new PageValidator() )->validate( $doc, 0 )->is_valid() );
+	}
+
+	public function test_font_name_cannot_carry_css(): void {
+		$doc           = $this->doc();
+		$doc['design'] = [ 'text' => [ 'family' => 'x;} body{display:none' ] ];
+		$this->assertFalse( ( new PageValidator() )->validate( $doc, 0 )->is_valid() );
+		$this->assertSame( '"x bodydisplaynone", ' . Tokens::FONTS['system-sans'], Tokens::font_stack( 'x;} body{display:none', 'system-sans' ) );
 	}
 }

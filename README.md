@@ -8,11 +8,12 @@ Self-hosted link-in-bio pages for WordPress. CrazyLinks is a plugin that replace
 
 ## Features
 
-- **Blocks.** Profile header, links (button, thumbnail or image card, with subtitle, badge, NEW flag, pin), social icons for 37 networks, heading, text, divider, image, gallery, latest posts, video, embed, product (WooCommerce on the same site or a separate store, one product or the newest ones), email capture, contact card, countdown (one-off or repeating weekly, in three sizes), map link, payment buttons, spacer and custom HTML for administrators.
+- **Blocks.** Profile header, links (button, thumbnail or image card, with subtitle, badge, NEW flag, pin), social icons for 37 networks, heading, text, divider, image, gallery, latest posts, video, embed, product (WooCommerce on the same site or a separate store, one product or the newest ones), Amazon product (Associates link, with Amazon's picture through the Creators API), email capture, contact card, countdown (one-off or repeating weekly, in three sizes), map link, payment buttons, spacer and custom HTML for administrators.
 - **Sections.** Styled containers that group blocks, can be collapsible, and carry their own background, padding and heading.
 - **Weekly schedules.** Show or hide any block or Section on chosen days and times in the site's timezone, or within a date range.
-- **14 themes.** Light, dark, gradient, bold, pastel, mono, neon, earthy, frosted glass and patterned presets that meet WCAG AA contrast. Every colour, font, button shape and background can be overridden.
+- **15 themes.** Light, dark, gradient, bold, pastel, mono, neon, earthy, frosted glass, patterned and workshop presets that meet WCAG AA contrast. Every colour, font, button shape and background can be overridden, and any page can tilt its links, frame its pictures and stack Sections as full-width bands with chipped edges.
 - **Analytics with privacy.** Views and clicks without cookies, with clicks broken down per link, per social platform, per product and per traffic source (campaign tag, in-app browser or referring site), plus a time-of-day chart, a visit-by-visit activity list and CSV exports. The visitor hash uses a daily salt, the raw IP address is never stored, and raw events are pruned after 90 days by default.
+- **QR codes.** A named QR code for each place a page is printed (badge, flyer, business card), downloadable as PNG or SVG, each tracked as its own traffic source.
 - **Email capture.** Double opt-in by default, unsubscribe links, a Subscribers screen with CSV export, and WordPress personal-data export and erasure support. Sign-ups can also be sent to a Mailchimp audience.
 - **AI editing.** Describe a change in plain words in the page editor. CrazyLinks shows a before/after preview and applies nothing until you confirm. It uses WordPress's AI Client and the provider you connect under Settings → Connectors. Off by default.
 - **Edit from Claude Desktop or Claude Code.** Through the MCP Adapter plugin, an assistant can read, preview and save changes using your own Claude account. See [below](#edit-with-claude-desktop).
@@ -87,7 +88,7 @@ composer build:assets   # front end: assets/src/frontend.{css,js} -> assets/buil
 
 ## Project status
 
-Version 0.3.5; the changelog is in [`crazylinks/readme.txt`](crazylinks/readme.txt). CrazyLinks is early software and currently runs on one production site. Expect rough edges, and back up before upgrading. Bug reports are welcome.
+Version 0.3.9; the changelog is in [`crazylinks/readme.txt`](crazylinks/readme.txt). CrazyLinks is early software and currently runs on one production site. Expect rough edges, and back up before upgrading. Bug reports are welcome.
 
 ## Contributing
 

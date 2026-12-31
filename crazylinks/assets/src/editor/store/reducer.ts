@@ -80,7 +80,15 @@ export type Action =
 export const HISTORY_LIMIT = 100;
 
 /** Design keys a theme owns; picking a theme clears page overrides of them. */
-const THEME_KEYS = [ 'background', 'text', 'button', 'accent', 'radius' ];
+const THEME_KEYS = [
+	'background',
+	'text',
+	'button',
+	'accent',
+	'radius',
+	'tilt',
+	'image_frame',
+];
 
 /** The part of the page meta that counts as unsaved changes, as a comparable string. */
 export const metaKey = ( m: PageMeta ) => JSON.stringify( [ m.title, m.slug ] );

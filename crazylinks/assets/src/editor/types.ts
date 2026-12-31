@@ -13,6 +13,7 @@ export type BlockType =
 	| 'gallery'
 	| 'latest_posts'
 	| 'product'
+	| 'amazon'
 	| 'embed'
 	| 'video'
 	| 'email_capture'
@@ -115,6 +116,8 @@ export interface ThemePreset {
 	button?: JsonObject;
 	accent?: string;
 	radius?: number;
+	tilt?: string;
+	image_frame?: string;
 	dark?: JsonObject;
 }
 

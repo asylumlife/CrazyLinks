@@ -7,6 +7,7 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	TextControl,
 	TextareaControl,
 	ToggleControl,
 } from '@wordpress/components';
@@ -218,6 +219,56 @@ function DesignSelect( {
 }
 
 /**
+ * Text box for one optional design token; emptying it removes the page's own value.
+ *
+ * @param props           Props.
+ * @param props.label     Control label.
+ * @param props.help      Help text.
+ * @param props.path      Token path.
+ * @param props.maxLength Longest value.
+ */
+function DesignText( {
+	label,
+	help,
+	path,
+	maxLength,
+}: {
+	label: string;
+	help?: string;
+	path: string[];
+	maxLength: number;
+} ) {
+	const { resolved, set, errorAt } = useDesign();
+	const value = resolved( path );
+	return (
+		<>
+			<TextControl
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
+				label={ label }
+				help={ help }
+				maxLength={ maxLength }
+				value={ typeof value === 'string' ? value : '' }
+				onChange={ ( v: string ) =>
+					set( path, v === '' ? undefined : v )
+				}
+			/>
+			<FieldError message={ errorAt( path ) } />
+		</>
+	);
+}
+
+/** The built-in font stacks, for the body font and the heading font. */
+const fontOptions = (): Option[] =>
+	opts( [
+		[ 'system-sans', __( 'Sans-serif (system)', 'crazylinks' ) ],
+		[ 'system-serif', __( 'Serif (system)', 'crazylinks' ) ],
+		[ 'system-rounded', __( 'Rounded (system)', 'crazylinks' ) ],
+		[ 'system-mono', __( 'Monospace (system)', 'crazylinks' ) ],
+		[ 'system-slab', __( 'Slab serif (system)', 'crazylinks' ) ],
+	] );
+
+/**
  * Slider for one numeric design token; resetting it removes the page's own value.
  *
  * @param props          Props.
@@ -378,18 +429,32 @@ function TextPanel() {
 			<DesignSelect
 				label={ __( 'Font', 'crazylinks' ) }
 				path={ [ 'text', 'font' ] }
-				options={ opts( [
-					[
-						'system-sans',
-						__( 'Sans-serif (system)', 'crazylinks' ),
-					],
-					[ 'system-serif', __( 'Serif (system)', 'crazylinks' ) ],
-					[
-						'system-rounded',
-						__( 'Rounded (system)', 'crazylinks' ),
-					],
-					[ 'system-mono', __( 'Monospace (system)', 'crazylinks' ) ],
-				] ) }
+				options={ fontOptions() }
+			/>
+			<DesignText
+				label={ __( 'Your own font', 'crazylinks' ) }
+				help={ __(
+					'Name of a font your site or this page’s custom CSS loads, such as Barlow. Visitors without it see the font chosen above.',
+					'crazylinks'
+				) }
+				path={ [ 'text', 'family' ] }
+				maxLength={ 60 }
+			/>
+			<DesignSelect
+				label={ __( 'Heading font', 'crazylinks' ) }
+				path={ [ 'text', 'heading_font' ] }
+				options={ [
+					{
+						value: 'inherit',
+						label: __( 'Same as the text', 'crazylinks' ),
+					},
+					...fontOptions(),
+				] }
+			/>
+			<DesignText
+				label={ __( 'Your own heading font', 'crazylinks' ) }
+				path={ [ 'text', 'heading_family' ] }
+				maxLength={ 60 }
 			/>
 			<DesignSelect
 				label={ __( 'Text size', 'crazylinks' ) }
@@ -496,6 +561,23 @@ function LayoutPanel() {
 					[ 'dark', __( 'Always dark', 'crazylinks' ) ],
 				] ) }
 			/>
+			<DesignSelect
+				label={ __( 'Tilt', 'crazylinks' ) }
+				path={ [ 'tilt' ] }
+				options={ opts( [
+					[ 'none', __( 'None (level)', 'crazylinks' ) ],
+					[ 'slight', __( 'Slight', 'crazylinks' ) ],
+					[ 'strong', __( 'Strong', 'crazylinks' ) ],
+				] ) }
+			/>
+			<DesignSelect
+				label={ __( 'Picture frame', 'crazylinks' ) }
+				path={ [ 'image_frame' ] }
+				options={ opts( [
+					[ 'none', __( 'None', 'crazylinks' ) ],
+					[ 'taped', __( 'Taped print', 'crazylinks' ) ],
+				] ) }
+			/>
 		</PanelBody>
 	);
 }
@@ -549,7 +631,7 @@ export default function DesignTab() {
 			<PanelBody title={ __( 'Theme', 'crazylinks' ) }>
 				<p className="cl-muted">
 					{ __(
-						'Picking a theme resets colours, background and button style to the theme. Layout and custom CSS are kept.',
+						'Picking a theme resets colours, background, fonts, button style, tilt and picture frame to the theme. Link layout and custom CSS are kept.',
 						'crazylinks'
 					) }
 				</p>
